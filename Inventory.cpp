@@ -74,7 +74,7 @@ bool Inventory::checkInItem(const std::string& id, int daysLate, double& outLate
     item->checkIn();
     return true;
 }
-}
+
 
 
 
