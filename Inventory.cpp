@@ -8,7 +8,22 @@
 #include <iostream>
 #include <sstream>
 #include <utility>
+#include <algorithm>
+#include <cctype>
+namespace {
+    bool isBlank(const std::string& s) {
+        return std::all_of(s.begin(), s.end(), [](unsigned char c) {
+            return std::isspace(c);
+            });
+    }
 
+    std::string toLowerCopy(std::string s) {
+        std::transform(s.begin(), s.end(), s.begin(), [](unsigned char c) {
+            return static_cast<char>(std::tolower(c));
+            });
+        return s;
+    }
+} 
 
 bool Inventory::addItem(std::unique_ptr<MediaItem> item) {
     if (!item || item->getId().empty()) return false;
