@@ -31,7 +31,7 @@ public:
 
  file .h: #include "MediaItem.h" || dong thoi khong dung using namespace std; trong file .h cua class con nhe
  file .cpp: #include "Book.h" (include file .h cua file .cpp la duoc)
-
+ nghia le dz
  
  
  
