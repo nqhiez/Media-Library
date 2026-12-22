@@ -3,156 +3,144 @@
 #include "DVD.h"
 #include "Inventory.h"
 
+#include <iomanip>
 #include <iostream>
 #include <limits>
-#include <stdexcept>
+#include <memory>
 #include <string>
 
 namespace {
-void printMenu() {
-    std::cout << "\n=== Polymorphic Media Library ===\n"
-              << "1. Add Book\n"
-              << "2. Add DVD\n"
-              << "3. Add Audio Track\n"
-              << "4. Search by title\n"
-              << "5. Check out item\n"
-              << "6. Check in item\n"
-              << "7. List inventory\n"
-              << "8. Save inventory\n"
-              << "9. Load inventory\n"
-              << "0. Exit\n"
-              << "Choice: ";
+void clearInputBuffer() {
+    std::cin.clear();
+    std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+}
+
+int readInt(const std::string& prompt) {
+    int value;
+    while (true) {
+        std::cout << prompt;
+        if (std::cin >> value) {
+            clearInputBuffer();
+            return value;
+        }
+        std::cout << "Loi: Vui long nhap mot so nguyen hop le!\n";
+        clearInputBuffer();
+    }
 }
 
 std::string readLine(const std::string& prompt) {
     std::cout << prompt;
-    std::string value;
-    std::getline(std::cin, value);
-    return value;
+    std::string text;
+    std::getline(std::cin, text);
+    return text;
 }
-
-int readInt(const std::string& prompt) {
-    while (true) {
-        std::cout << prompt;
-        int value = 0;
-        if (std::cin >> value) {
-            std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
-            return value;
-        }
-        std::cin.clear();
-        std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
-        std::cout << "Please enter a valid integer.\n";
-    }
-}
-
-void addBook(Inventory& inventory) {
-    const int id = inventory.nextId();
-    const std::string title = readLine("Title: ");
-    const int year = readInt("Year: ");
-    const std::string isbn = readLine("ISBN: ");
-    const std::string author = readLine("Author: ");
-    const std::string genre = readLine("Genre: ");
-    inventory.add(std::make_unique<Book>(id, title, year, isbn, author, genre));
-    std::cout << "Added Book with ID " << id << ".\n";
-}
-
-void addDVD(Inventory& inventory) {
-    const int id = inventory.nextId();
-    const std::string title = readLine("Title: ");
-    const int year = readInt("Year: ");
-    const int runtime = readInt("Runtime (minutes): ");
-    const std::string rating = readLine("Rating: ");
-    inventory.add(
-        std::make_unique<DVD>(id, title, year, runtime, rating));
-    std::cout << "Added DVD with ID " << id << ".\n";
-}
-
-void addAudioTrack(Inventory& inventory) {
-    const int id = inventory.nextId();
-    const std::string title = readLine("Title: ");
-    const int year = readInt("Year: ");
-    const std::string artist = readLine("Artist: ");
-    const std::string album = readLine("Album: ");
-    const int duration = readInt("Duration (seconds): ");
-    inventory.add(std::make_unique<AudioTrack>(
-        id, title, year, artist, album, duration));
-    std::cout << "Added Audio Track with ID " << id << ".\n";
-}
-
-void search(Inventory& inventory) {
-    const std::string query = readLine("Title search: ");
-    const auto matches = inventory.searchByTitle(query);
-    if (matches.empty()) {
-        std::cout << "No matching items.\n";
-        return;
-    }
-    for (const MediaItem* item : matches) {
-        std::cout << *item << '\n';
-    }
-}
-
-void changeCheckoutStatus(Inventory& inventory, bool checkOut) {
-    const int id = readInt("Media ID: ");
-    const bool changed = checkOut ? inventory.checkOut(id)
-                                  : inventory.checkIn(id);
-    if (!changed) {
-        std::cout << "No available status change for ID " << id << ".\n";
-        return;
-    }
-    std::cout << (checkOut ? "Checked out" : "Checked in") << " ID "
-              << id << ".\n";
-}
-}  // namespace
+} // namespace
 
 int main() {
     Inventory inventory;
-    int choice = -1;
+    const std::string defaultFile = "data.txt";
 
-    while (choice != 0) {
-        printMenu();
-        choice = readInt("");
+    while (true) {
+        std::cout << "\n===== POLYMORPHIC MEDIA LIBRARY =====\n"
+                  << "1. Them sach (Book)\n"
+                  << "2. Them dia DVD\n"
+                  << "3. Them ban nhac (AudioTrack)\n"
+                  << "4. Tim kiem theo ID\n"
+                  << "5. Tim kiem theo tu khoa tieu de\n"
+                  << "6. Muon tai lieu (Check Out)\n"
+                  << "7. Tra tai lieu & tinh phi tre (Check In)\n"
+                  << "8. Liet ke tat ca tai lieu\n"
+                  << "9. Luu du lieu ra file\n"
+                  << "10. Doc du lieu tu file\n"
+                  << "0. Thoat\n";
 
-        try {
-            switch (choice) {
-            case 1:
-                addBook(inventory);
-                break;
-            case 2:
-                addDVD(inventory);
-                break;
-            case 3:
-                addAudioTrack(inventory);
-                break;
-            case 4:
-                search(inventory);
-                break;
-            case 5:
-                changeCheckoutStatus(inventory, true);
-                break;
-            case 6:
-                changeCheckoutStatus(inventory, false);
-                break;
-            case 7:
-                inventory.displayAll(std::cout);
-                break;
-            case 8:
-                inventory.saveToFile(readLine("Save file path: "));
-                std::cout << "Inventory saved.\n";
-                break;
-            case 9:
-                inventory.loadFromFile(readLine("Load file path: "));
-                std::cout << "Inventory loaded.\n";
-                break;
-            case 0:
-                std::cout << "Goodbye.\n";
-                break;
-            default:
-                std::cout << "Unknown choice.\n";
+        int choice = readInt("Chon chuc nang: ");
+        if (choice == 0) {
+            std::cout << "Tam biet!\n";
+            break;
+        }
+
+        switch (choice) {
+            case 1: {
+                std::string id = readLine("ID: ");
+                std::string title = readLine("Title: ");
+                std::string author = readLine("Author: ");
+                std::string isbn = readLine("ISBN: ");
+                bool ok = inventory.addItem(std::make_unique<Book>(id, title, author, isbn));
+                std::cout << (ok ? "Them Book thanh cong.\n" : "Loi: Trung ID hoac du lieu khong hop le.\n");
                 break;
             }
-        } catch (const std::exception& error) {
-            std::cout << "Error: " << error.what() << '\n';
+            case 2: {
+                std::string id = readLine("ID: ");
+                std::string title = readLine("Title: ");
+                int runtime = readInt("Runtime (phut): ");
+                std::string rating = readLine("Rating (VD: PG-13): ");
+                bool ok = inventory.addItem(std::make_unique<DVD>(id, title, runtime, rating));
+                std::cout << (ok ? "Them DVD thanh cong.\n" : "Loi: Trung ID hoac du lieu khong hop le.\n");
+                break;
+            }
+            case 3: {
+                std::string id = readLine("ID: ");
+                std::string title = readLine("Title: ");
+                std::string artist = readLine("Artist: ");
+                std::string genre = readLine("Genre: ");
+                bool ok = inventory.addItem(std::make_unique<AudioTrack>(id, title, artist, genre));
+                std::cout << (ok ? "Them AudioTrack thanh cong.\n" : "Loi: Trung ID hoac du lieu khong hop le.\n");
+                break;
+            }
+            case 4: {
+                std::string id = readLine("Nhap ID can tim: ");
+                MediaItem* item = inventory.searchById(id);
+                if (item) {
+                    std::cout << *item << "\n";
+                } else {
+                    std::cout << "Khong tim thay ID: " << id << "\n";
+                }
+                break;
+            }
+            case 5: {
+                std::string keyword = readLine("Nhap tu khoa tieu de: ");
+                inventory.searchByTitle(keyword);
+                break;
+            }
+            case 6: {
+                std::string id = readLine("Nhap ID muon muon: ");
+                bool ok = inventory.checkOutItem(id);
+                std::cout << (ok ? "Muon thanh cong.\n" : "Khong tim thay ID hoac tai lieu da duoc muon.\n");
+                break;
+            }
+            case 7: {
+                std::string id = readLine("Nhap ID muon tra: ");
+                int daysLate = readInt("So ngay tre han: ");
+                double fee = 0.0;
+                if (inventory.checkInItem(id, daysLate, fee)) {
+                    std::cout << std::fixed << std::setprecision(2)
+                              << "Tra thanh cong. Phi tre han: $" << fee << "\n";
+                } else {
+                    std::cout << "Khong tim thay ID hoac tai lieu chua duoc muon.\n";
+                }
+                break;
+            }
+            case 8:
+                inventory.listAllItems();
+                break;
+            case 9: {
+                std::string filename = readLine("Ten file [" + defaultFile + "]: ");
+                if (filename.empty()) filename = defaultFile;
+                std::cout << (inventory.saveToFile(filename) ? "Da luu file thanh cong.\n" : "Loi khi luu file.\n");
+                break;
+            }
+            case 10: {
+                std::string filename = readLine("Ten file [" + defaultFile + "]: ");
+                if (filename.empty()) filename = defaultFile;
+                std::cout << (inventory.loadFromFile(filename) ? "Da doc file thanh cong.\n" : "Loi khi doc file.\n");
+                break;
+            }
+            default:
+                std::cout << "Lua chon khong hop le!\n";
+                break;
         }
     }
+
     return 0;
 }
