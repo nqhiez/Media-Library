@@ -11,10 +11,10 @@
 
 
 bool Inventory::addItem(std::unique_ptr<MediaItem> item) {
-    if (!item) return false;
+    if (!item || item->getId().empty()) return false;
 
     for (const auto& existing : items) {
-        if (*existing == *item) {
+        if (*existing == *item || existing->getId() == item->getId()) {
             return false; 
         }
     }
@@ -45,7 +45,7 @@ MediaItem* Inventory::searchById(const std::string& id) const {
 void Inventory::searchByTitle(const std::string& keyword) const {
     bool found = false;
     for (const auto& item : items) {
-        if (item->getTitle().find(keyword) != std::string::npos) {
+        if (item->getName().find(keyword) != std::string::npos) {
             std::cout << *item << "\n";
             found = true;
         }
@@ -57,16 +57,23 @@ void Inventory::searchByTitle(const std::string& keyword) const {
 
 bool Inventory::checkOutItem(const std::string& id) {
     MediaItem* item = searchById(id);
-    if (!item) return false;
-    return item->checkOut();
+    if (item == nullptr || !item->getStatus()) return false;
+
+    item->checkOut();
+    return true;
 }
 
+
 bool Inventory::checkInItem(const std::string& id, int daysLate, double& outLateFee) {
+    outLateFee = 0.0;
+
     MediaItem* item = searchById(id);
-    if (!item || !item->isCheckedOut()) return false;
+    if (item == nullptr || item->getStatus()) return false;
 
     outLateFee = item->calculateLateFee(daysLate);
-    return item->checkIn();
+    item->checkIn();
+    return true;
+}
 }
 
 
