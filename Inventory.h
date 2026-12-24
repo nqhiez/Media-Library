@@ -17,8 +17,7 @@ public:
 
     bool addItem(std::unique_ptr<MediaItem> item);
     void listAllItems() const;
-    MediaItem* searchById(const std::string& id);
-    const MediaItem* searchById(const std::string& id) const;
+    MediaItem* searchById(const std::string& id) const;
     void searchByTitle(const std::string& keyword) const;
     bool checkOutItem(const std::string& id);
     bool checkInItem(const std::string& id, int daysLate, double& outLateFee);

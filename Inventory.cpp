@@ -26,7 +26,7 @@ namespace {
 } 
 
 bool Inventory::addItem(std::unique_ptr<MediaItem> item) {
-    if (!item || item->getId().empty()) return false;
+    if (!item || isBlank(item->getId())) return false;
 
     for (const auto& existing : items) {
         if (*existing == *item || existing->getId() == item->getId()) {
@@ -58,9 +58,15 @@ MediaItem* Inventory::searchById(const std::string& id) const {
 }
 
 void Inventory::searchByTitle(const std::string& keyword) const {
+    if (isBlank(keyword)) {
+        std::cout << "Vui long nhap tu khoa.\n";
+        return;
+    }
+
+    const std::string needle = toLowerCopy(keyword);
     bool found = false;
     for (const auto& item : items) {
-        if (item->getName().find(keyword) != std::string::npos) {
+        if (toLowerCopy(item->getName()).find(needle) != std::string::npos) {
             std::cout << *item << "\n";
             found = true;
         }
