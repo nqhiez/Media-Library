@@ -26,7 +26,7 @@ namespace {
 } 
 
 bool Inventory::addItem(std::unique_ptr<MediaItem> item) {
-    if (!item || isBlank(item->getId())) return false;
+    if (!item || isBlank(item->getId()) || isBlank(item->getName())) return false;
 
     for (const auto& existing : items) {
         if (*existing == *item || existing->getId() == item->getId()) {
