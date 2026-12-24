@@ -4,24 +4,26 @@
 #include <stdexcept>
 #include <string>
 #include <utility>
-
 #include "AudioTrack.h"
 #include "Book.h"
 #include "DVD.h"
 #include "Inventory.h"
 
 namespace {
-
-
-struct InputClosed {};  
+struct InputClosed {};
 
 std::string readLine(const std::string& prompt) {
     std::cout << prompt << std::flush;
     std::string line;
-    if (!std::getline(std::cin, line)) throw InputClosed();
+    if (!std::getline(std::cin, line)) {
+        throw InputClosed();
+    }
     const auto first = line.find_first_not_of(" \t\r");
-    if (first == std::string::npos) return "";
-    return line.substr(first, line.find_last_not_of(" \t\r") - first + 1);
+    if (first == std::string::npos) {
+        return "";
+    }
+    const auto last = line.find_last_not_of(" \t\r");
+    return line.substr(first, last - first + 1);
 }
 
 int readInt(const std::string& prompt, int minimum) {
@@ -30,14 +32,14 @@ int readInt(const std::string& prompt, int minimum) {
         try {
             std::size_t used = 0;
             const int value = std::stoi(text, &used);
-            if (used == text.size() && value >= minimum) return value;
+            if (used == text.size() && value >= minimum) {
+                return value;
+            }
         } catch (const std::logic_error&) {
-            
         }
         std::cout << "Vui long nhap so nguyen >= " << minimum << ".\n";
     }
 }
-
 
 void addMenu(Inventory& inventory) {
     const int type = readInt("Loai (1=Sach, 2=DVD, 3=Nhac): ", 1);
@@ -45,7 +47,12 @@ void addMenu(Inventory& inventory) {
         std::cout << "Loai khong hop le.\n";
         return;
     }
-    const int id = readInt("ID: ", 1);
+
+    const std::string id = readLine("ID: ");
+    if (id.empty()) {
+        std::cout << "ID khong duoc de trong.\n";
+        return;
+    }
     if (inventory.searchById(id) != nullptr) {
         std::cout << "ID nay da ton tai.\n";
         return;
@@ -54,88 +61,103 @@ void addMenu(Inventory& inventory) {
     try {
         const std::string title = readLine("Ten: ");
         std::unique_ptr<MediaItem> item;
+
         if (type == 1) {
             const std::string author = readLine("Tac gia: ");
             const std::string isbn = readLine("ISBN: ");
-            item = std::make_unique<Book>(id, title, author, isbn);
+            item = std::make_unique<Book>(id, title, author, isbn, true);
         } else if (type == 2) {
             const int runtime = readInt("Thoi luong (phut): ", 1);
             const std::string rating = readLine("Xep hang (G, PG-13, ...): ");
-            item = std::make_unique<DVD>(id, title, runtime, rating);
+            item = std::make_unique<DVD>(id, title, runtime, rating, true);
         } else {
             const std::string artist = readLine("Nghe si: ");
             const std::string genre = readLine("The loai: ");
-            item = std::make_unique<AudioTrack>(id, title, artist, genre);
+            item = std::make_unique<AudioTrack>(id, title, artist, genre, true);
         }
-        if (!inventory.addItem(std::move(item))) return;
+
+        if (!inventory.addItem(std::move(item))) {
+            std::cout << "Khong them duoc tai lieu.\n";
+            return;
+        }
     } catch (const std::invalid_argument& error) {
         std::cout << "Loi: " << error.what() << '\n';
         return;
     }
+
     std::cout << "Da them.\n";
 }
 
-void searchMenu(Inventory& inventory) {
+void searchMenu(const Inventory& inventory) {
     const int mode = readInt("Tim theo (1=ID, 2=Ten): ", 1);
     if (mode == 1) {
-        const MediaItem* item = inventory.searchById(readInt("ID: ", 1));
-        if (item != nullptr) std::cout << *item << '\n';
-        else std::cout << "Khong tim thay.\n";
+        const std::string id = readLine("ID: ");
+        const MediaItem* item = inventory.searchById(id);
+        if (item != nullptr) {
+            std::cout << *item << '\n';
+        } else {
+            std::cout << "Khong tim thay.\n";
+        }
     } else if (mode == 2) {
-        inventory.searchByTitle(readLine("Tu khoa: "), std::cout);
+        const std::string keyword = readLine("Tu khoa: ");
+        inventory.searchByTitle(keyword);
     } else {
         std::cout << "Khong co lua chon nay.\n";
     }
 }
 
 void borrowMenu(Inventory& inventory) {
-    const int id = readInt("ID can muon: ", 1);
+    const std::string id = readLine("ID can muon: ");
     if (inventory.checkOutItem(id)) {
         std::cout << "Muon thanh cong.\n";
         return;
     }
-    std::cout << (inventory.searchById(id) != nullptr ? "Tai lieu dang duoc muon.\n"
-                                                      : "Khong tim thay ID.\n");
+    if (inventory.searchById(id) != nullptr) {
+        std::cout << "Tai lieu dang duoc muon.\n";
+    } else {
+        std::cout << "Khong tim thay ID.\n";
+    }
 }
 
 void returnMenu(Inventory& inventory) {
-    const int id = readInt("ID can tra: ", 1);
+    const std::string id = readLine("ID can tra: ");
     const MediaItem* item = inventory.searchById(id);
     if (item == nullptr) {
         std::cout << "Khong tim thay ID.\n";
         return;
     }
-    if (!item->isCheckedOut()) {
+    // MediaItem::getStatus() tra ve isAvailable (true = co san, false = dang muon)
+    if (item->getStatus()) {
         std::cout << "Tai lieu nay chua duoc muon.\n";
         return;
     }
+
     const int daysLate = readInt("So ngay tre (0 neu dung han): ", 0);
     double fee = 0.0;
-    inventory.checkInItem(id, daysLate, fee);
-    std::cout << "Da tra. Phi tre: " << std::fixed << std::setprecision(0) << fee << " VND\n";
+    if (!inventory.checkInItem(id, daysLate, fee)) {
+        std::cout << "Khong tra duoc tai lieu.\n";
+        return;
+    }
+    std::cout << "Da tra. Phi tre: " << std::fixed << std::setprecision(0)
+              << fee << " VND\n";
 }
 
 void save(const Inventory& inventory, const std::string& path) {
-    try {
-        inventory.saveToFile(path);
-    } catch (const std::runtime_error& error) {
-        std::cout << "Loi: " << error.what() << '\n';
+    if (!inventory.saveToFile(path)) {
+        std::cout << "Loi: Khong ghi duoc file " << path << ".\n";
         return;
     }
     std::cout << "Da luu vao " << path << ".\n";
 }
 
 void load(Inventory& inventory, const std::string& path) {
-    try {
-        inventory.loadFromFile(path);
-    } catch (const std::runtime_error& error) {
-        std::cout << "Loi: " << error.what() << '\n';
+    if (!inventory.loadFromFile(path)) {
+        std::cout << "Loi: Khong doc duoc file " << path << ".\n";
         return;
     }
     std::cout << "Da doc tu " << path << ".\n";
 }
-
-}  
+} // namespace
 
 int main() {
     const std::string path = "data.txt";
@@ -144,22 +166,47 @@ int main() {
     try {
         while (true) {
             std::cout << "\n===== QUAN LY THU VIEN =====\n"
-                         "1. Them tai lieu\n2. Tim kiem\n3. Muon\n4. Tra\n"
-                         "5. Danh sach\n6. Luu file\n7. Doc file\n0. Thoat\n";
+                         "1. Them tai lieu\n"
+                         "2. Tim kiem\n"
+                         "3. Muon\n"
+                         "4. Tra\n"
+                         "5. Danh sach\n"
+                         "6. Luu file\n"
+                         "7. Doc file\n"
+                         "0. Thoat\n";
+
             switch (readInt("Chon: ", 0)) {
-                case 1: addMenu(inventory); break;
-                case 2: searchMenu(inventory); break;
-                case 3: borrowMenu(inventory); break;
-                case 4: returnMenu(inventory); break;
-                case 5: inventory.listAllItems(std::cout); break;
-                case 6: save(inventory, path); break;
-                case 7: load(inventory, path); break;
-                case 0: return 0;
-                default: std::cout << "Khong co lua chon nay.\n";
+                case 1:
+                    addMenu(inventory);
+                    break;
+                case 2:
+                    searchMenu(inventory);
+                    break;
+                case 3:
+                    borrowMenu(inventory);
+                    break;
+                case 4:
+                    returnMenu(inventory);
+                    break;
+                case 5:
+                    inventory.listAllItems();
+                    break;
+                case 6:
+                    save(inventory, path);
+                    break;
+                case 7:
+                    load(inventory, path);
+                    break;
+                case 0:
+                    return 0;
+                default:
+                    std::cout << "Khong co lua chon nay.\n";
+                    break;
             }
         }
     } catch (const InputClosed&) {
         std::cout << "\nDa ket thuc nhap lieu.\n";
     }
+
     return 0;
 }
