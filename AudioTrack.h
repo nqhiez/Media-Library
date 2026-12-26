@@ -8,7 +8,7 @@ private:
     std::string genre;  // Thể loại nhạc
 
 public:
-    AudioTrack(std::string id, std::string name, std::string artist, std::string genre, bool isAvailable = true);
+	AudioTrack(std::string id, std::string name, std::string artist, std::string genre, bool isAvailable = true) : MediaItem(id, name, isAvailable), artist(artist), genre(genre) {}
     ~AudioTrack() override = default;
 
     const std::string& getArtist() const;
