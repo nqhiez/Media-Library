@@ -13,17 +13,6 @@ ostream& operator<<(ostream& os, const MediaItem& item) { // cach hien thi thong
 	item.displayInfo();
 	return os;
 }
-double MediaItem::calculateLateFee(int Latedays) { // tinh phi tre han cua item
-	if (Latedays <= 0) {
-		return 0;
-	}
-	else if (Latedays > 0 && Latedays <= 3) {
-		return Latedays;
-	}
-	else {
-		return Latedays * 2;
-	}
-}
 void MediaItem::checkOut() { // muon item
 	if (isAvailable == true) {
 		isAvailable = false;
