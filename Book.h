@@ -8,7 +8,7 @@ private:
     std::string isbn;   // Mã ISBN
 
 public:
-	Book(std::string id, std::string name, std::string author, std::string isbn, bool isAvailable = true) : MediaItem(id, name, isAvailable), author(author), isbn(isbn) {}
+    Book(std::string id, std::string name, std::string author, std::string isbn, bool isAvailable = true);
     ~Book() override = default;
 
     const std::string& getAuthor() const;

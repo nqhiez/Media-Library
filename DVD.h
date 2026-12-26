@@ -8,7 +8,7 @@ private:
     std::string rating; // Phân loại độ tuổi (G, PG-13, R...)
 
 public:
-	DVD(std::string id, std::string name, int runtime, std::string rating, bool isAvailable = true) : MediaItem(id, name, isAvailable), runtime(runtime), rating(rating) {}
+    DVD(std::string id, std::string name, int runtime, std::string rating, bool isAvailable = true);
     ~DVD() override = default;
 
     int getRuntime() const;
