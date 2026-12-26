@@ -10,6 +10,7 @@
 #include <utility>
 #include <algorithm>
 #include <cctype>
+#include <string>
 namespace {
     bool isBlank(const std::string& s) {
         return std::all_of(s.begin(), s.end(), [](unsigned char c) {
