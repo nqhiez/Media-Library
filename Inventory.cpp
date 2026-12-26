@@ -114,8 +114,7 @@ bool Inventory::saveToFile(const std::string& filename) const {
     if (!out.is_open()) return false;
 
     for (const auto& item : items) {
-        item->serialize(out);
-        out << "\n";
+        out << item->serialize() << "\n";        
     }
     return true;
 }
@@ -135,21 +134,20 @@ bool Inventory::loadFromFile(const std::string& filename) {
         const std::string& type = p[0];
         const std::string& id = p[1];
         const std::string& title = p[2];
-        bool checkedOut = (p[3] == "1");
-
+       const bool isAvailable = (p[3] == "1"); 
         try {
             if (type == "BOOK") {
-                loaded.push_back(std::make_unique<Book>(id, title, p[4], p[5], checkedOut));
+                loaded.push_back(std::make_unique<Book>(id, title, p[4], p[5], isAvailable));
             } else if (type == "DVD") {
-                loaded.push_back(std::make_unique<DVD>(id, title, std::stoi(p[4]), p[5], checkedOut));
+                const int runtime = std::stoi(p[4]);
+                loaded.push_back(std::make_unique<DVD>(id, title, runtime, p[5], isAvailable));
             } else if (type == "AUDIO") {
-                loaded.push_back(std::make_unique<AudioTrack>(id, title, p[4], p[5], checkedOut));
+                loaded.push_back(std::make_unique<AudioTrack>(id, title, p[4], p[5], isAvailable));
             }
-        } catch (...) {
-            return false;
+        } catch (const std::exception&) {
+            continue;
         }
     }
-
     items = std::move(loaded);
     return true;
 }
