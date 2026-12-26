@@ -24,10 +24,10 @@ const std::string& AudioTrack::getGenre() const {
 
 void AudioTrack::displayInfo() const {
     std::cout << "[AudioTrack] ID: " << id
-              << " | Name: " << name
-              << " | Artist: " << artist
-              << " | Genre: " << genre
-              << " | Status: " << (isAvailable ? "Available" : "Borrowed");
+              << " | Ten: " << name
+              << " | Nghe si: " << artist
+              << " | The loai: " << genre
+              << " | Trang thai: " << (isAvailable ? "Co san" : "Dang muon");
 }
 
 std::string AudioTrack::getType() const {

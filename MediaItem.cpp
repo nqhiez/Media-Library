@@ -16,18 +16,18 @@ ostream& operator<<(ostream& os, const MediaItem& item) { // cach hien thi thong
 void MediaItem::checkOut() { // muon item
 	if (isAvailable == true) {
 		isAvailable = false;
-		cout << this->getType() << name << " has been checked out." << endl;
+		cout << this->getType() << " " << name << " duoc muon thanh cong!" << endl;
 	}
 	else {
-		cout << this->getType() << name << " is not available for checkout." << endl;
+		cout << this->getType() << " " << name << " hien tai khong co san!" << endl;
 	}
 }
 void MediaItem::checkIn() { // tra item
 	if (isAvailable == false) {
 		isAvailable = true;
-		cout << this->getType() << name << " has been checked in." << endl;
+		cout << this->getType() << " " << name << " da duoc tra ve!" << endl;
 	}
 	else {
-		cout << this->getType() << name << " is already available in the library." << endl;
+		cout << this->getType() << " " << name << " da co san trong thu vien!" << endl;
 	}
 }

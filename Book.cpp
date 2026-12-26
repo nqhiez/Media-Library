@@ -24,10 +24,10 @@ const std::string& Book::getIsbn() const {
 
 void Book::displayInfo() const {
     std::cout << "[Book] ID: " << id
-              << " | Name: " << name
-              << " | Author: " << author
+              << " | Ten: " << name
+              << " | Tac gia: " << author
               << " | ISBN: " << isbn
-              << " | Status: " << (isAvailable ? "Available" : "Borrowed");
+              << " | Trang thai: " << (isAvailable ? "Co san" : "Dang muon");
 }
 
 std::string Book::getType() const {

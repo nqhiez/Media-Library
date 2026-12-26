@@ -29,10 +29,10 @@ const std::string& DVD::getRating() const {
 
 void DVD::displayInfo() const {
     std::cout << "[DVD] ID: " << id
-              << " | Name: " << name
-              << " | Runtime: " << runtime << " min"
-              << " | Rating: " << rating
-              << " | Status: " << (isAvailable ? "Available" : "Borrowed");
+              << " | Ten: " << name
+              << " | Thoi luong: " << runtime << " min"
+              << " | Danh gia: " << rating
+              << " | Trang thai: " << (isAvailable ? "Co san" : "Dang muon");
 }
 
 std::string DVD::getType() const {
